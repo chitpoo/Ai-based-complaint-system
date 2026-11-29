@@ -18,8 +18,11 @@ export default function Landing() {
   return (
     <>
       <section className="hero">
-        <span className="hero-badge mb-3"><Icon name="logo" size={14} /> Grievance Portal</span>
-        <h1 className="mb-3">Raise it. Track it. Get it resolved.</h1>
+        <div className="hero-stamp" aria-hidden="true">
+          <div>Received<strong>Filed</strong>Routed by AI</div>
+        </div>
+        <span className="hero-badge mb-3"><Icon name="logo" size={14} /> Grievance register · est. 2026</span>
+        <h1 className="mb-3">Raise it. Track it. <em>Get it resolved.</em></h1>
         <p className="lead mb-4">
           One place to report problems on campus, from a broken fan to harassment, and see exactly
           what is being done about them.

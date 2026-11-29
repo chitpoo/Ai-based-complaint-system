@@ -8,15 +8,15 @@ import { titleCase } from '../utils/format.js';
 // Palette checked with the dataviz validator (colour-blind separation passes). Several slices
 // are below 3:1 contrast, so every slice also has its name and count printed in the legend.
 const STATUSES = [
-  ['SUBMITTED', '#257de0'],
-  ['ASSIGNED', '#f47230'],
-  ['IN_PROGRESS', '#00b894'],
-  ['ESCALATED', '#f2a600'],
-  ['RESOLVED', '#008a17'],
-  ['CLOSED', '#ee7fac'],
+  ['SUBMITTED', '#2563a8'],
+  ['ASSIGNED', '#d0532a'],
+  ['IN_PROGRESS', '#16875a'],
+  ['ESCALATED', '#c9971c'],
+  ['RESOLVED', '#6b8f3a'],
+  ['CLOSED', '#a04a82'],
 ];
-const FILED = '#257de0';
-const RESOLVED = '#f47230';
+const FILED = '#2563a8';
+const RESOLVED = '#d0532a';
 const DAYS = 14;
 
 const dayKey = (value) => {
@@ -78,7 +78,7 @@ function StatusPie({ byStatus, total }) {
         <text x="90" y="86" textAnchor="middle" className="fs-4 fw-semibold" fill="currentColor">
           {shown ? shown.count : total}
         </text>
-        <text x="90" y="106" textAnchor="middle" className="small" fill="#64748b">
+        <text x="90" y="106" textAnchor="middle" className="small" fill="#6b6a5e">
           {shown ? titleCase(shown.status) : 'total'}
         </text>
       </svg>
@@ -142,8 +142,8 @@ function DailyChart({ days }) {
         aria-label={`Grievances filed and resolved per day over the last ${DAYS} days`}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={left} x2={W} y1={y(t)} y2={y(t)} stroke="#e5e7eb" />
-            <text x={left - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#64748b">{t}</text>
+            <line x1={left} x2={W} y1={y(t)} y2={y(t)} stroke="#e6dfd0" />
+            <text x={left - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6b6a5e">{t}</text>
           </g>
         ))}
         {days.map((d, i) => {
@@ -152,11 +152,11 @@ function DailyChart({ days }) {
             <g key={d.key} onMouseEnter={() => setHover(d)} onMouseLeave={() => setHover(null)}>
               {/* Hit target: the whole day column, larger than the bars. */}
               <rect x={left + i * slot} y={top} width={slot} height={plotH}
-                fill={hover === d ? '#eef2ff' : 'transparent'} />
+                fill={hover === d ? '#f3ecdd' : 'transparent'} />
               {d.filed > 0 && <path d={path(x0, d.filed)} fill={FILED} />}
               {d.resolved > 0 && <path d={path(x0 + bar + 2, d.resolved)} fill={RESOLVED} />}
               {((DAYS - 1 - i) % (W < 420 ? 3 : 2) === 0) && (
-                <text x={i === DAYS - 1 ? W - 1 : left + i * slot + slot / 2} y={H - 6} textAnchor={i === DAYS - 1 ? "end" : "middle"} fontSize="10" fill="#64748b">
+                <text x={i === DAYS - 1 ? W - 1 : left + i * slot + slot / 2} y={H - 6} textAnchor={i === DAYS - 1 ? "end" : "middle"} fontSize="10" fill="#6b6a5e">
                   {fmt(d.date)}
                 </text>
               )}
