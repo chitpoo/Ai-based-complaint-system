@@ -98,6 +98,14 @@ public class Grievance {
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
 
+    /** The student's 1-5 rating, given when they confirm the fix. Null if not rated. */
+    @Column(name = "rating")
+    private Integer rating;
+
+    /** How many times the student said "not fixed" and sent it back. */
+    @Column(name = "reopen_count", nullable = false, columnDefinition = "int default 0")
+    private int reopenCount = 0;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

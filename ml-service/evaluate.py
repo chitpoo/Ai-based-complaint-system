@@ -15,7 +15,7 @@ matplotlib.use("Agg")  # no display on a server or in CI
 import matplotlib.pyplot as plt
 from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score, classification_report, confusion_matrix
 
-from rules import apply_rules, find_critical_keyword
+from rules import apply_rules, find_critical_keyword, route_category
 from external import load_mapped
 from train import BASE_DIR, DATA_PATH, build_text, load_dataset
 
@@ -42,8 +42,12 @@ def report(name, model, df, target, labels):
 
 def report_served_priority(name, df, category_pred, priority_pred):
     """Priority as /predict returns it: the model's answer passed through rules.py."""
-    served = [apply_rules(text, category, priority)[0]
-              for text, category, priority in zip(build_text(df), category_pred, priority_pred)]
+    texts = list(build_text(df))
+    served_category = [route_category(t, c)[0] for t, c in zip(texts, category_pred)]
+    moved = sum(a != b for a, b in zip(served_category, category_pred))
+    print(f"\n=== {name}: category after rules.py (n={len(df)}) ===")
+    print(f"accuracy: {accuracy_score(df['category'], served_category):.4f}  (rules changed {moved} predictions)")
+    served = [apply_rules(t, c, p)[0] for t, c, p in zip(texts, served_category, priority_pred)]
     changed = sum(a != b for a, b in zip(served, priority_pred))
     print(f"\n=== {name}: priority after rules.py (n={len(df)}) ===")
     print(f"accuracy: {accuracy_score(df['priority'], served):.4f}  (rules changed {changed} predictions)")

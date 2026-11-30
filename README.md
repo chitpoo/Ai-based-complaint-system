@@ -33,6 +33,7 @@ In many colleges, organisations and public offices, grievances are still collect
 | **Time-based escalation** | A scheduled job escalates anything still open past its department's SLA |
 | **Email notifications** | The complainant is told about every status change; departments and admins are told when action is needed |
 | **Admin dashboard** | Counts by status, priority and category, overdue list, average resolution time, a warning when the AI service is down, reassignment, officer and department management |
+| **Student confirmation** | The student confirms a resolved grievance is actually fixed and rates it 1–5, or sends it back; unanswered ones close after 7 days |
 | **Audit trail** | Every status change is written to an append-only history with who made it and why |
 
 ---
@@ -46,7 +47,7 @@ flowchart LR
     BE -->|POST /predict| ML[Python ML Service<br/>FastAPI + scikit-learn]
     BE --> DB[(MySQL)]
     BE --> MAIL[Email Notifications<br/>JavaMail]
-    BE --> SCH[Spring Scheduler<br/>Escalation Job]
+    BE --> SCH[Spring Scheduler<br/>Escalation + Auto-close Jobs]
 ```
 
 Three services, each in its own folder:
@@ -62,7 +63,7 @@ Three services, each in its own folder:
 1. A user logs in and submits a grievance, optionally ticking *Submit anonymously*.
 2. The backend sends the text to the ML service, which returns a **category**, a **priority** and confidence scores.
 3. The grievance is routed to the department that owns that category and marked *Assigned*. If the AI cannot be trusted for this text (see [Fallback](#fallback-when-the-ai-cannot-decide)), it is saved as *Unclassified* and waits for the admin instead.
-4. Officers of that department see it in their queue and move it through *In progress* → *Resolved*. An admin closes it.
+4. Officers of that department see it in their queue and move it through *In progress* → *Resolved*. The student then confirms the fix, which closes it, or sends it back (see [Student confirmation](#student-confirmation)).
 5. Every 15 minutes a scheduled job checks each open grievance against its department's SLA (72 hours by default). Anything past it is marked *Escalated* and the admins are notified.
 6. The complainant gets an email on every status change and can check progress at any time with the tracking ID.
 
@@ -81,11 +82,20 @@ Only these moves are allowed. The backend validates every change against this ta
 | Submitted | Assigned | AI routing, or an admin assigning it by hand |
 | Assigned | In progress | Officer of that department, admin |
 | In progress | Resolved | Officer of that department, admin |
-| Resolved | Closed | Admin only |
+| Resolved | Closed | The student confirming the fix, the auto-close job, or an admin |
+| Resolved | In progress / Escalated | The student saying it is not fixed (Escalated on the second time) |
 | Submitted / Assigned / In progress | Escalated | The escalation job only |
 | Escalated | In progress / Resolved | Officer of that department, admin |
 
 A grievance that was ever escalated keeps an `is_escalated` flag even after it moves on, so the record is not lost.
+
+### Student confirmation
+
+When a department marks a grievance **RESOLVED**, the student who filed it is asked "Was this actually fixed?" on the grievance page.
+
+- **Yes** closes it, with an optional 1–5 rating that officers and admins can see.
+- **No** needs a reason and sends it back to the department as IN_PROGRESS. The second "No" sends it to the admin as ESCALATED instead.
+- If the student does not answer, a scheduled job closes it automatically after `app.confirm.days` days (default 7).
 
 ### Departments
 
@@ -116,7 +126,7 @@ Emails are sent after the database transaction commits and on a separate thread,
 
 | Role | Can do |
 |---|---|
-| **User** | Register, log in, submit grievances (with or without their name shown), see their own grievances and their full history |
+| **User** | Register, log in, submit grievances (with or without their name shown), see their own grievances and their full history, confirm or reject a resolution and rate it |
 | **Officer** | See their own department's queue, open those grievances, update status with a remark |
 | **Admin** | See and filter all grievances, assign or reassign to a department or officer, close resolved cases, create officer accounts, edit department SLA and email, view the dashboard |
 | **Anyone** | Track a grievance by tracking ID (limited fields only) |
@@ -132,6 +142,7 @@ Public registration always creates a normal user, whatever the request says. Off
 | Features | TF-IDF over title + description, unigrams and bigrams |
 | Models | Two Logistic Regression classifiers with balanced class weights: category (5 classes) and priority (3 levels) |
 | Keyword rules | Applied after the model. Words such as *ragging, harass…, bully…, threat…, assault…, attack…, beat up, hit me, fight…, injur…, knife, unsafe, suicid…, urgent, bribe…, stalk…* force **High** priority. Matching is by word stem, so "threatens" and "harassed" count |
+| Threat routing | Threat or violence wording (*kill, threat…, assault…, ragging, harass…, bully…, stalk…, beat up, hit me, fight…, knife*) always routes to **Harassment**, whatever the model picked. Words such as *urgent, emergency, injury, heart attack, bribe* raise priority but keep the model's department |
 | Long outages | Water, electricity or lights missing for days or weeks ("no water in hostel for 3 days") is raised to **High** |
 | Safety floor | A grievance classified as Harassment is never given Low priority |
 | Unknown text | If no word of the text is in the model's vocabulary ("hello", gibberish), the service reports confidence 0, so the backend always sends it to manual triage |
@@ -206,6 +217,7 @@ Base path: `/api`. All bodies are JSON. Errors use one shape: `{ timestamp, stat
 | GET | `/grievances` | Admin | All grievances, paged. Filters: `status`, `category`, `priority`, `overdue`, `page`, `size` |
 | PUT | `/grievances/{id}/assign` | Admin | Assign or reassign. Body: `departmentId` and/or `officerId` |
 | POST | `/grievances/{id}/reclassify` | Admin | Ask the AI again about an unclassified, unrouted grievance. `503` if the ML service is down, `400` if it is still not confident |
+| POST | `/grievances/{id}/confirm` | Student (owner) | On a RESOLVED grievance: `{"resolved":true,"rating":1-5}` closes it; `{"resolved":false,"reason":"…"}` sends it back to IN_PROGRESS, or to ESCALATED the second time |
 | GET | `/stats/public` | Any signed-in user | Site-wide counts only (by status, escalated, filed and resolved per day for 14 days); no titles or names |
 
 ### Departments and admin
@@ -239,7 +251,7 @@ Four tables. The full DDL is in [`docs/schema.sql`](docs/schema.sql).
 |---|---|
 | `users` | Name, email, password hash, role (`USER` / `OFFICER` / `ADMIN`), department for officers |
 | `departments` | Name, the category it owns, notification email, SLA hours |
-| `grievances` | Tracking ID, title, description, category, priority, status, AI confidence, submitter, department, officer, `is_anonymous`, `is_escalated`, timestamps |
+| `grievances` | Tracking ID, title, description, category, priority, status, AI confidence, submitter, department, officer, `is_anonymous`, `is_escalated`, student `rating` (1–5), `reopen_count`, timestamps |
 | `status_history` | One row per status change: old and new status, who changed it (empty for the system), remark, time |
 
 All timestamps are stored and returned in UTC. The frontend converts them to the browser's time zone.
@@ -269,7 +281,7 @@ All timestamps are stored and returned in UTC. The frontend converts them to the
 │   │   ├── security/            JWT filter and security configuration
 │   │   ├── ml/                  Client for the ML service
 │   │   ├── mail/                Email senders (log or SMTP)
-│   │   ├── scheduler/           Escalation job
+│   │   ├── scheduler/           Escalation and auto-close jobs
 │   │   ├── entity/ enums/ repository/ dto/ config/ exception/
 │   ├── src/test/                Unit tests
 │   ├── Dockerfile
@@ -360,7 +372,7 @@ Open `http://localhost:5173`.
 1. Log in as the admin and create an officer account in the Hostel Office (*Dashboard → Officers*).
 2. Register a normal account and submit a grievance about a hostel problem. Try the *Submit anonymously* switch.
 3. Log in as the officer: the grievance is in the queue, and an anonymous one shows no name.
-4. Move it to *In progress*, then *Resolved*. Log in as the admin and close it.
+4. Move it to *In progress*, then *Resolved*. Log in as the student and answer *Was this actually fixed?*: *Yes* closes it, *No* sends it back.
 5. Open the tracking page while logged out and enter the tracking ID.
 
 To see the fallback, stop the ML service and submit again: the grievance is saved as *Awaiting review* and appears in the admin's list for manual assignment.
@@ -388,6 +400,7 @@ Backend settings are environment variables; `backend/.env.example` lists them al
 | `ML_URL` | `http://localhost:8000` | Address of the ML service |
 | `ML_MIN_CONFIDENCE` | 0.25 | Confidence floor below which a grievance goes to manual triage |
 | `ESCALATION_INTERVAL_MS` | 900000 | How often the escalation job runs (15 minutes) |
+| `CONFIRM_DAYS` | 7 | Days a resolved grievance waits for the student before closing automatically |
 | `MAIL_ENABLED` | false | Send real email; when false, emails are logged |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM` | — | SMTP settings |
 | `FRONTEND_URL` | `http://localhost:5173` | Allowed CORS origin and the base of links in emails |
@@ -451,6 +464,7 @@ Not deployed yet. The intended free-tier setup:
 - [x] Pages for all three roles
 - [x] Admin analytics dashboard
 - [x] Hide-identity mode (submit anonymously)
+- [x] Student confirmation and rating after resolution
 - [x] Refreshed theme and responsive navigation
 
 **Remaining**
@@ -458,7 +472,6 @@ Not deployed yet. The intended free-tier setup:
 - [ ] Screenshots and demo video
 
 **Possible extensions**
-- [ ] Feedback and rating after resolution
 - [ ] File attachments
 - [ ] Fully anonymous submission without an account
 - [ ] Trend charts and exports

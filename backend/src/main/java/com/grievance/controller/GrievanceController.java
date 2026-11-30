@@ -2,6 +2,7 @@ package com.grievance.controller;
 
 import com.grievance.dto.AssignRequest;
 import com.grievance.dto.AssignResponse;
+import com.grievance.dto.ConfirmRequest;
 import com.grievance.dto.ReclassifyResponse;
 import com.grievance.dto.GrievanceCreateRequest;
 import com.grievance.dto.GrievanceCreatedResponse;
@@ -86,6 +87,13 @@ public class GrievanceController {
     @PreAuthorize("hasAnyRole('OFFICER', 'ADMIN')")
     public StatusUpdateResponse updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
         return grievanceService.updateStatus(id, request, currentUser.get());
+    }
+
+    /** The student who filed it says whether a RESOLVED grievance is really fixed. */
+    @PostMapping("/{id}/confirm")
+    @PreAuthorize("hasRole('USER')")
+    public StatusUpdateResponse confirm(@PathVariable Long id, @Valid @RequestBody ConfirmRequest request) {
+        return grievanceService.confirm(id, request, currentUser.get());
     }
 
     /** Admin only: runs the AI again on a grievance saved while the ML service was down. */

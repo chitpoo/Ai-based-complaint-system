@@ -12,7 +12,7 @@ import joblib
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, StringConstraints
 
-from rules import apply_rules
+from rules import apply_rules, route_category
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = Path(os.getenv("MODEL_DIR", BASE_DIR / "models"))
@@ -88,6 +88,11 @@ def predict(body: PredictRequest, request: Request) -> PredictResponse:
         # confidence floor always sends such text to manual triage, whatever the floor is.
         category_confidence = 0.0
 
+    category, category_forced = route_category(text, category)
+    if category_forced:
+        # Decided by rule, not by the model: report full confidence so the backend routes it.
+        category_confidence = 1.0
+        log.info("Threat or violence wording: category forced to HARASSMENT")
     priority, keyword_override, keyword = apply_rules(text, category, priority)
     if keyword_override:
         # Only the keyword is logged. Complaint text is personal and never goes to the logs.

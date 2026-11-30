@@ -60,6 +60,6 @@ Read from the environment (see `.env.example`; the service does not load a `.env
 | `external.py` | Maps it onto our categories. Run it alone to see the row counts. |
 | `train.py` | Builds the two models. |
 | `evaluate.py` | Scores them. |
-| `rules.py` | Critical-keyword override (stems matched from the start of a word), the long-outage rule (water or power missing for days → HIGH) and the HARASSMENT minimum priority. |
+| `rules.py` | Threat routing (violence wording → HARASSMENT), critical-keyword override (stems matched from the start of a word), the long-outage rule (water or power missing for days → HIGH) and the HARASSMENT minimum priority. |
 | `app.py` | `/predict` and `/health`. |
 | `docs/evaluation.md` | Results and known limitations. |

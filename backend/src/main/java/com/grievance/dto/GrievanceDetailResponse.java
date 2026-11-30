@@ -17,7 +17,8 @@ public record GrievanceDetailResponse(Long id, String trackingId, String title, 
                                       BigDecimal aiConfidence, boolean escalated, LocalDateTime escalatedAt,
                                       LocalDateTime resolvedAt, LocalDateTime createdAt, LocalDateTime updatedAt,
                                       Long departmentId, String departmentName, Long officerId, String officerName,
-                                      String submittedBy, boolean anonymous, List<HistoryEntry> statusHistory) {
+                                      String submittedBy, boolean anonymous, Integer rating, int reopenCount,
+                                      List<HistoryEntry> statusHistory) {
 
     /** changedBy is null when the system (AI routing or the escalation job) made the change. */
     public record HistoryEntry(GrievanceStatus oldStatus, GrievanceStatus newStatus, String changedBy,

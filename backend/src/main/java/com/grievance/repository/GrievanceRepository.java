@@ -53,6 +53,10 @@ public interface GrievanceRepository extends JpaRepository<Grievance, Long>, Jpa
     List<Long> findOverdueIdsUnrouted(@Param("statuses") Collection<GrievanceStatus> statuses,
                                       @Param("cutoff") LocalDateTime cutoff);
 
+    @Query("select g.id from Grievance g where g.status = com.grievance.enums.GrievanceStatus.RESOLVED "
+            + "and g.resolvedAt < :cutoff")
+    List<Long> findUnconfirmedResolvedIds(@Param("cutoff") LocalDateTime cutoff);
+
     // --- Dashboard stats: counted in SQL ---
 
     @Query("select g.status, count(g) from Grievance g group by g.status")

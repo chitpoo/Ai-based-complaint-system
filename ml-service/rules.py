@@ -56,6 +56,30 @@ def is_prolonged_outage(text: str) -> bool:
     return bool(_OUTAGE_PATTERN.search(text) and _DAYS_PATTERN.search(text))
 
 
+# Threats and violence against a person belong with the Anti-Harassment Committee whatever
+# else the text mentions: "i want to kill everyone" was filed under HOSTEL by the model.
+# A subset of the critical list on purpose: "urgent", "emergency", "injury", "heart attack",
+# "unsafe", bribery and self-harm raise the priority but keep the model's department.
+_PERSON_HARM_PATTERN = re.compile(
+    r"\b(?:ragging|ragged|harass|threat|assault|abus|stalk|molest|bully|bullie|discriminat|weapon|knife|knives)\w*"
+    r"|\bkill(?:s|ed|ing)?\b"
+    r"|\brap(?:e|es|ed|ing|ist|ists)\b"
+    r"|\bacid\s+attack\w*"
+    r"|\bbeat(?:s|en|ing)?\s+(?:\w+\s+){0,2}up\b"
+    r"|\bbeaten\b"
+    r"|\b(?:hit|hits|hitting|slapp?ed|slapping|punch(?:ed|es|ing)|kick(?:ed|ing))\s+(?:me|him|her|them|us|my)\b"
+    r"|\bfight(?:s|ing)?\b|\bfought\b",
+    re.IGNORECASE,
+)
+
+
+def route_category(text: str, category: str) -> tuple[str, bool]:
+    """Return (final category, forced): threats and violence always go to HARASSMENT."""
+    if category != "HARASSMENT" and _PERSON_HARM_PATTERN.search(text):
+        return "HARASSMENT", True
+    return category, False
+
+
 def find_critical_keyword(text: str) -> str | None:
     """Return the first critical word or phrase in the text, lower-cased, or None."""
     match = _CRITICAL_PATTERN.search(text)

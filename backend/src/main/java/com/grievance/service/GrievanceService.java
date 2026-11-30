@@ -2,6 +2,7 @@ package com.grievance.service;
 
 import com.grievance.dto.AssignRequest;
 import com.grievance.dto.AssignResponse;
+import com.grievance.dto.ConfirmRequest;
 import com.grievance.dto.GrievanceCreateRequest;
 import com.grievance.dto.GrievanceCreatedResponse;
 import com.grievance.dto.GrievanceDetailResponse;
@@ -162,7 +163,8 @@ public class GrievanceService {
                 g.getDepartment() == null ? null : g.getDepartment().getName(),
                 g.getOfficer() == null ? null : g.getOfficer().getId(),
                 g.getOfficer() == null ? null : g.getOfficer().getName(),
-                IdentityPolicy.displayName(g.getUser(), g, actor), g.isAnonymous(), history);
+                IdentityPolicy.displayName(g.getUser(), g, actor), g.isAnonymous(), g.getRating(),
+                g.getReopenCount(), history);
     }
 
     /** The officer's department queue. An officer with no department sees nothing. */
@@ -305,6 +307,55 @@ public class GrievanceService {
         if (g.getStatus() == GrievanceStatus.RESOLVED || g.getStatus() == GrievanceStatus.CLOSED) {
             throw new BadRequestException("A " + g.getStatus() + " grievance cannot be reclassified");
         }
+    }
+
+    /** After this many "not fixed" answers the grievance goes to the admin instead of back to the department. */
+    public static final int MAX_REOPENS = 2;
+
+    /**
+     * The student answers "was it actually fixed?" on a RESOLVED grievance.
+     * Yes closes it (with an optional rating); No sends it back to the department,
+     * or to the admin as ESCALATED once it has come back MAX_REOPENS times.
+     */
+    @Transactional
+    public StatusUpdateResponse confirm(Long id, ConfirmRequest request, User student) {
+        Grievance g = load(id);
+        if (!g.getUser().getId().equals(student.getId())) {
+            throw new ForbiddenOperationException("Only the person who filed this grievance can confirm it");
+        }
+        if (g.getStatus() != GrievanceStatus.RESOLVED) {
+            throw new BadRequestException("Only a resolved grievance can be confirmed");
+        }
+        GrievanceStatus old = g.getStatus();
+        User by = userRepository.getReferenceById(student.getId());
+        String reason = clean(request.reason());
+        if (Boolean.TRUE.equals(request.resolved())) {
+            g.setRating(request.rating());
+            String remark = "Student confirmed the fix" + (request.rating() == null ? "" : " (rated " + request.rating() + "/5)")
+                    + (reason == null ? "" : ": " + reason);
+            applyStatus(g, GrievanceStatus.CLOSED, by, remark);
+        } else {
+            if (reason == null) {
+                throw new BadRequestException("Please say what is still wrong");
+            }
+            g.setReopenCount(g.getReopenCount() + 1);
+            g.setResolvedAt(null);
+            g.setRating(null);
+            GrievanceStatus to = g.getReopenCount() >= MAX_REOPENS ? GrievanceStatus.ESCALATED : GrievanceStatus.IN_PROGRESS;
+            applyStatus(g, to, by, "Student says it is not fixed: " + reason);
+        }
+        return new StatusUpdateResponse(g.getId(), old, g.getStatus());
+    }
+
+    /** Called by the scheduler: closes a RESOLVED grievance the student never answered. */
+    @Transactional
+    public boolean autoClose(Long id, int days) {
+        Grievance g = load(id);
+        if (g.getStatus() != GrievanceStatus.RESOLVED) {
+            return false;
+        }
+        applyStatus(g, GrievanceStatus.CLOSED, null, "Closed automatically: no reply from the student in " + days + " days");
+        return true;
     }
 
     /**

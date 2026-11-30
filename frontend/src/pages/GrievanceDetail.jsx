@@ -98,6 +98,85 @@ function ReclassifyPanel({ grievance, onUpdated }) {
   );
 }
 
+/** Shown to the student on a RESOLVED grievance: they decide whether it is really fixed. */
+function ConfirmPanel({ grievance, onUpdated }) {
+  const [mode, setMode] = useState(null); // null | 'yes' | 'no'
+  const [rating, setRating] = useState(0);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const lastChance = grievance.reopenCount >= 1;
+
+  const send = async (event) => {
+    event.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await client.post(`/grievances/${grievance.id}/confirm`, {
+        resolved: mode === 'yes', reason: reason.trim() || null, rating: mode === 'yes' && rating ? rating : null,
+      });
+      await onUpdated();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="card mb-4">
+      <div className="card-body p-4">
+        <h2 className="section-title">Was this actually fixed?</h2>
+        <p className="text-muted small">
+          The department marked this grievance resolved. Tell us if it really is. If you don't answer,
+          it closes by itself 7 days after it was resolved.
+        </p>
+        <ErrorAlert message={error} />
+        <div className="d-flex gap-2 mb-3">
+          <button type="button" className={`btn ${mode === 'yes' ? 'btn-primary' : 'btn-outline-primary'}`}
+            onClick={() => setMode('yes')}>Yes, it's fixed</button>
+          <button type="button" className={`btn ${mode === 'no' ? 'btn-danger' : 'btn-outline-danger'}`}
+            onClick={() => setMode('no')}>No, still a problem</button>
+        </div>
+        {mode && (
+          <form onSubmit={send}>
+            {mode === 'yes' && (
+              <div className="mb-3">
+                <div className="form-label small">How happy are you with how it was handled? (optional)</div>
+                <div role="radiogroup" aria-label="Rating from 1 to 5" className="d-flex gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} type="button" role="radio" aria-checked={rating === n}
+                      aria-label={`${n} out of 5`}
+                      className={`btn btn-sm ${n <= rating ? 'btn-warning' : 'btn-outline-secondary'}`}
+                      onClick={() => setRating(rating === n ? 0 : n)}>★</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="mb-3">
+              <label className="form-label small" htmlFor="confirm-reason">
+                {mode === 'no' ? 'What is still wrong?' : 'Comment (optional)'}
+              </label>
+              <textarea id="confirm-reason" className="form-control" rows={3} maxLength={500}
+                required={mode === 'no'} value={reason} onChange={(e) => setReason(e.target.value)} />
+              {mode === 'no' && (
+                <div className="form-text">
+                  {lastChance
+                    ? 'This has already been sent back once, so it will now go to the admin.'
+                    : 'It goes back to the department to work on again.'}
+                </div>
+              )}
+            </div>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? 'Sending…' : mode === 'yes' ? 'Confirm and close' : 'Send it back'}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function GrievanceDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -199,11 +278,26 @@ export default function GrievanceDetail() {
                     <dd className="col-sm-8">{formatDate(grievance.resolvedAt)}</dd>
                   </>
                 )}
+                {grievance.rating != null && (
+                  <>
+                    <dt className="col-sm-4">Student rating</dt>
+                    <dd className="col-sm-8">{'★'.repeat(grievance.rating)}{'☆'.repeat(5 - grievance.rating)} ({grievance.rating}/5)</dd>
+                  </>
+                )}
+                {grievance.reopenCount > 0 && (
+                  <>
+                    <dt className="col-sm-4">Sent back</dt>
+                    <dd className="col-sm-8">{grievance.reopenCount} time{grievance.reopenCount > 1 ? 's' : ''} by the student</dd>
+                  </>
+                )}
               </dl>
             </div>
           </div>
         </div>
         <div className="col-lg-5">
+          {user.role === 'USER' && grievance.status === 'RESOLVED' && (
+            <ConfirmPanel grievance={grievance} onUpdated={load} />
+          )}
           {canReclassify(grievance) && <ReclassifyPanel grievance={grievance} onUpdated={load} />}
           {canUpdate && (
             <div className="card mb-4">
