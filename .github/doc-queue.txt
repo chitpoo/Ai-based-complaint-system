@@ -1,0 +1,63 @@
+The backend is a Spring Boot 3.4 REST API on Java 17, under backend/.
+The ML service is a FastAPI app in ml-service/ that exposes /predict and /health.
+The frontend is a React 18 app built with Vite, under frontend/.
+MySQL 8 is the database; create Grievance_System with utf8mb4 before the first backend start.
+The backend creates its own tables on first start, so no manual migration is needed locally.
+Run python train.py in ml-service/ first; the service refuses to start without its model files.
+Start the ML service locally with uvicorn app:app --port 8000.
+Build the backend with mvn clean package, then run the jar from backend/target.
+The API listens on http://localhost:8080/api by default.
+The frontend dev server runs on http://localhost:5173 after npm run dev.
+Copy frontend/.env.example to frontend/.env before running the frontend.
+VITE_API_URL is the only frontend setting and points the app at the backend.
+backend/.env.example lists every backend environment variable.
+Local backend secrets go in application-local.properties, which is gitignored.
+JWT_SECRET must be at least 32 characters or the backend will not start.
+JWT_EXPIRATION_MS defaults to 86400000, a 24-hour token lifetime.
+ADMIN_EMAIL and ADMIN_PASSWORD create the first admin account on first start.
+ML_URL tells the backend where the ML service lives; it defaults to http://localhost:8000.
+ML_MIN_CONFIDENCE (default 0.25) sends low-confidence grievances to manual triage.
+ESCALATION_INTERVAL_MS sets how often the escalation job runs; the default is 15 minutes.
+CONFIRM_DAYS (default 7) is how long a resolved grievance waits for the student before it closes.
+With MAIL_ENABLED=false, emails are written to the log instead of being sent.
+FRONTEND_URL sets both the allowed CORS origin and the base of links in emails.
+DB_POOL_SIZE defaults to 4 to stay within free-tier database limits.
+The ML service reads PORT, MODEL_DIR and LOG_LEVEL from the environment.
+Run the backend unit tests with cd backend && mvn test.
+Reproduce the ML evaluation numbers with python evaluate.py in ml-service/.
+Import docs/postman-collection.json into Postman and set adminPassword to run the API checks.
+docs/schema.sql holds the full database DDL.
+docs/deployment.md is the step-by-step deployment checklist.
+plan.md is the full specification, including the API contract and the build steps.
+Tracking IDs look like GRV-2026-483920 and can be checked without logging in.
+Public tracking shows only the tracking ID, title, category, priority, status and timeline.
+Grievance categories are Academic, Hostel, Infrastructure, Finance and Harassment.
+Priority is predicted as Low, Medium or High.
+Keyword rules run after the model and force High priority for critical words such as ragging or assault.
+A grievance classified as Harassment is never given Low priority.
+Text with no words in the model vocabulary gets confidence 0 and goes to manual triage.
+If the ML service is down or slower than 5 seconds, the grievance is saved as Unclassified with Medium priority.
+Submission never depends on the AI; the fallback path keeps every grievance.
+The classifier uses TF-IDF over title and description, with unigrams and bigrams.
+Category and priority each use a Logistic Regression model with balanced class weights.
+The train/test split is 80/20, grouped so paraphrases of one complaint never cross the split.
+ml-service/data/grievances.csv holds 495 labelled rows, 99 per category.
+ml-service/docs/evaluation.md has per-class precision, recall and the confusion matrices.
+The training data was drafted with AI assistance, so treat the accuracy figures as optimistic.
+Public registration always creates a normal user; officer accounts are created by an admin.
+Officers see only their own department's queue.
+Anonymous mode shows "Anonymous" to officers, but admins can still see the submitter.
+Passwords are hashed with BCrypt, and tokens are HS256 JWTs sent as bearer tokens.
+Complaint text is never logged; ML errors are logged by status code only.
+Timestamps are stored in UTC and converted to the browser's time zone in the frontend.
+If timestamps look 5.5 hours off, recreate a local database made before UTC storage was added.
+"Unable to find a single main class" means stale classes in backend/target; run mvn clean.
+"Access denied" from MySQL usually means a missing or wrong password in application-local.properties.
+API errors share one JSON shape: timestamp, status, error, message and path.
+POST /api/grievances/{id}/reclassify asks the AI again and returns 503 if the ML service is down.
+GET /api/admin/ml-status tells the admin whether the ML service is answering.
+Students confirm a resolved grievance with POST /api/grievances/{id}/confirm and can rate it 1 to 5.
+GET /api/stats/public returns site-wide counts only, with no titles or names.
+A scheduled job escalates any grievance still open past its department's SLA hours.
+Planned hosting: Clever Cloud MySQL, Render for the ML service and backend, Vercel for the frontend.
+frontend/vercel.json handles client-side routes when the app is deployed to Vercel.
