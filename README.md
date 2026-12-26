@@ -50,7 +50,7 @@ flowchart LR
     BE --> SCH[Spring Scheduler<br/>Escalation + Auto-close Jobs]
 ```
 
-Three services, each in its own folder:
+Three services, each in its own folder at the repository root:
 
 - **`frontend/`** — the React single-page app. It talks only to the backend.
 - **`backend/`** — the Spring Boot REST API. It owns all rules: authentication, permissions, status transitions, routing, escalation and email.
