@@ -1,0 +1,202 @@
+/* Full-bleed inside the page container; #root clips the scrollbar's width of overflow. */
+#root { overflow-x: clip; }
+
+.cch {
+  --cch-rgb: 31, 77, 58;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw;
+  min-height: calc(100svh - 58px);
+  margin: -1.5rem 0 0 calc(50% - 50vw);
+  padding-top: clamp(2rem, 5vh, 3.5rem);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 75% 62% at 50% 22%, #fffdf8 55%, rgba(255, 253, 248, 0) 100%),
+    radial-gradient(circle at 8% 88%, #d3e0c4, transparent 42%),
+    radial-gradient(circle at 92% 85%, #f0d9c8, transparent 42%),
+    #eee9da;
+  animation: none;
+}
+
+.cch-copy {
+  position: relative;
+  z-index: 6;
+  padding: 0 1.25rem;
+  text-align: center;
+}
+
+.cch-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+
+.cch h1 {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.6vw, 4.9rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.cch h1 em { font-style: normal; color: var(--brand); }
+.cch-word { display: inline-block; }
+
+/* A highlighter stroke, drawn as that step happens in the crowd below. */
+.cch-mark { position: relative; white-space: nowrap; }
+.cch-mark::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -0.04em 0.06em;
+  height: 0.3em;
+  background: #f2cdb9;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.cch-mark-3::after { background: #cfe0cc; }
+.cch-mark.is-hit::after { animation: cch-mark 1.8s cubic-bezier(0.5, 0, 0.2, 1); }
+@keyframes cch-mark {
+  0% { transform: scaleX(0); opacity: 1; }
+  28%, 76% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.cch-lead {
+  max-width: 54ch;
+  margin: 1.1rem auto 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.cch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.cch-actions .btn-outline-secondary { --bs-btn-bg: var(--surface); }
+.cch-login { margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+.cch-beacon { position: relative; z-index: 5; margin-top: 1.4rem; }
+.cch-tile {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  color: #fff;
+  background: var(--brand);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.7), 0 0 0 7px rgba(var(--cch-rgb), 0.16), 0 18px 34px -12px rgba(var(--cch-rgb), 0.75);
+}
+
+.cch-filing { position: relative; z-index: 5; height: 34px; margin-top: 14px; }
+.cch-filed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  background: var(--surface);
+  box-shadow: 0 14px 30px -14px rgba(30, 40, 35, 0.4);
+  transform: scale(0);
+  transform-origin: 50% 0;
+}
+.cch-filed-label { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--brand-dark); background: var(--brand-soft); }
+
+.cch-crowd {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 360px;
+  margin-top: auto;
+  pointer-events: none;
+}
+.cch-person { position: absolute; left: 0; }
+.cch-walk { width: 100%; height: 100%; transform-origin: 50% 88%; will-change: transform; }
+.cch-hop { position: relative; width: 100%; height: 100%; }
+.cch-person img { display: block; width: 100%; height: 100%; transition: filter 0.45s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.cch-done {
+  position: absolute;
+  left: 64%;
+  top: 8%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--brand);
+  box-shadow: 0 0 0 2.5px #fff;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.is-done .cch-done { transform: scale(1); }
+
+.cch-fx { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Complaint boxes */
+.cch-tip { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; transition: opacity 0.25s; }
+.cch-tip:has(.is-murmur) { z-index: 2; }
+.cch-centre { position: absolute; left: 0; bottom: 0; width: max-content; transform: translateX(-50%); }
+.cch-bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  max-width: calc(100vw - 20px);
+  padding: 6px 13px 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--surface);
+  box-shadow: 0 18px 40px -16px rgba(30, 40, 35, 0.42), 0 2px 6px -2px rgba(30, 40, 35, 0.12);
+  transform: scale(0);
+  transform-origin: 50% 100%;
+}
+.cch-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--cch-arrow, 0px));
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.cch-bubble.is-murmur {
+  min-height: 32px;
+  padding: 4px 11px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #5d5c51;
+  background: #faf6ec;
+  box-shadow: 0 8px 18px -12px rgba(30, 40, 35, 0.4);
+}
+.cch-tag { flex: none; padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; color: #8a3a17; background: var(--stamp-soft); }
+.cch-tag.is-resolved { color: var(--brand-dark); background: #d5e6d3; }
+
+@media (max-width: 599px) {
+  .cch-crowd { height: 300px; }
+  .cch-lead { font-size: 1rem; }
+}

@@ -647,49 +647,6 @@ h1, .h1, h2, .h2, .h3, .h4 {
 
 /* ------------------------------------------------------------- landing */
 
-.hero {
-  position: relative;
-  margin-top: 1.5rem;
-  padding: 4rem 3rem;
-  border-radius: 1.25rem;
-  color: #fff;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.18), transparent 40%),
-    linear-gradient(135deg, #1f4d3a 0%, #163a2b 55%, #102c20 100%);
-  overflow: hidden;
-}
-
-.hero h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  max-width: 16ch;
-}
-
-.hero p.lead {
-  color: rgba(255, 255, 255, 0.85);
-  max-width: 48ch;
-}
-
-.hero .btn-light {
-  color: var(--brand-dark);
-  font-weight: 600;
-}
-
-.hero .btn-outline-light:hover {
-  color: var(--brand-dark);
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  background: rgba(255, 255, 255, 0.15);
-}
-
 .feature-card .icon {
   display: grid;
   place-items: center;
@@ -712,12 +669,6 @@ h1, .h1, h2, .h2, .h3, .h4 {
   color: #fff;
   background: var(--brand);
   flex: none;
-}
-
-@media (max-width: 575px) {
-  .hero {
-    padding: 2.5rem 1.5rem;
-  }
 }
 
 .app-nav .nav-login {
@@ -747,7 +698,7 @@ body {
   background-attachment: fixed;
 }
 
-h1, .h1, h2.h4, .h4, .h3, .page-header h1, .hero h1, .auth-aside h2, .card h1 {
+h1, .h1, h2.h4, .h4, .h3, .page-header h1, .auth-aside h2, .card h1 {
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -917,97 +868,6 @@ code,
 
 .progress {
   --bs-progress-bar-bg: var(--brand);
-}
-
-/* --- Landing hero: the cover of the register. */
-.hero {
-  border-radius: 0.4rem;
-  color: #f4efe4;
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 28px),
-    radial-gradient(circle at 80% 30%, #2c6650 0%, transparent 55%),
-    var(--brand-dark);
-  box-shadow: 6px 6px 0 var(--ink);
-}
-
-.hero h1 {
-  font-weight: 400;
-  font-size: clamp(2.4rem, 5.2vw, 4rem);
-  line-height: 1.02;
-}
-
-.hero h1 em {
-  font-style: normal;
-  color: #f2b8a0;
-}
-
-.hero .btn-light {
-  background: #f4efe4;
-  border-color: #f4efe4;
-  color: var(--ink);
-  box-shadow: 3px 3px 0 var(--stamp);
-}
-
-.hero .btn-light:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--stamp);
-}
-
-.hero-badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-radius: 0.2rem;
-}
-
-/* The stamp on the hero: rotated, inked, slightly uneven. */
-.hero-stamp {
-  position: absolute;
-  right: 3.5rem;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 11rem;
-  height: 11rem;
-  border: 3px solid #e8795a;
-  border-radius: 50%;
-  color: #e8795a;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-align: center;
-  text-transform: uppercase;
-  transform: translateY(-50%) rotate(-14deg);
-  opacity: 0.9;
-  animation: stamp-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.7s both;
-}
-
-.hero-stamp::before {
-  content: '';
-  position: absolute;
-  inset: 0.5rem;
-  border: 1px dashed currentColor;
-  border-radius: 50%;
-}
-
-.hero-stamp strong {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 2rem;
-  letter-spacing: 0.02em;
-  margin: 0.2rem 0;
-}
-
-@keyframes stamp-in {
-  from { opacity: 0; transform: translateY(-50%) rotate(-14deg) scale(1.8); }
-  to { opacity: 0.9; transform: translateY(-50%) rotate(-14deg) scale(1); }
-}
-
-@media (max-width: 991px) {
-  .hero-stamp { display: none; }
 }
 
 .step-num {

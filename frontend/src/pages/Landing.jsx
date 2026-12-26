@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import Icon from '../components/Icons.jsx';
+import ComplaintCrowdHero from '../components/ui/ComplaintCrowdHero.jsx';
 
 const FEATURES = [
   ['sparkle', 'Routed by AI', 'Describe the problem in your own words. It is categorised, prioritised and sent to the right department automatically.'],
@@ -17,24 +17,7 @@ const STEPS = [
 export default function Landing() {
   return (
     <>
-      <section className="hero">
-        <div className="hero-stamp" aria-hidden="true">
-          <div>Received<strong>Filed</strong>Routed by AI</div>
-        </div>
-        <span className="hero-badge mb-3"><Icon name="logo" size={14} /> Grievance register · est. 2026</span>
-        <h1 className="mb-3">Raise it. Track it. <em>Get it resolved.</em></h1>
-        <p className="lead mb-4">
-          One place to report problems on campus, from a broken fan to harassment, and see exactly
-          what is being done about them.
-        </p>
-        <div className="d-flex flex-wrap gap-2">
-          <Link className="btn btn-light btn-lg" to="/register">Submit a grievance</Link>
-          <Link className="btn btn-outline-light btn-lg" to="/track">Track with an ID</Link>
-        </div>
-        <p className="small mt-3 mb-0" style={{ color: 'rgba(255,255,255,.75)' }}>
-          Already have an account? <Link className="text-white fw-semibold" to="/login">Log in</Link>
-        </p>
-      </section>
+      <ComplaintCrowdHero />
 
       <section className="row g-3 mt-4">
         {FEATURES.map(([icon, title, text]) => (
