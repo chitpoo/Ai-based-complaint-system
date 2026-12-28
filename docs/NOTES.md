@@ -4,3 +4,4 @@
 - The ML service is a FastAPI app in ml-service/ that exposes /predict and /health.
 - The frontend is a React 18 app built with Vite, under frontend/.
 - MySQL 8 is the database; create Grievance_System with utf8mb4 before the first backend start.
+- The backend creates its own tables on first start, so no manual migration is needed locally.
