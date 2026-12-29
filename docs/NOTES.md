@@ -7,3 +7,4 @@
 - The backend creates its own tables on first start, so no manual migration is needed locally.
 - Run python train.py in ml-service/ first; the service refuses to start without its model files.
 - Start the ML service locally with uvicorn app:app --port 8000.
+- Build the backend with mvn clean package, then run the jar from backend/target.
