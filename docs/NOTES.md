@@ -6,3 +6,4 @@
 - MySQL 8 is the database; create Grievance_System with utf8mb4 before the first backend start.
 - The backend creates its own tables on first start, so no manual migration is needed locally.
 - Run python train.py in ml-service/ first; the service refuses to start without its model files.
+- Start the ML service locally with uvicorn app:app --port 8000.
