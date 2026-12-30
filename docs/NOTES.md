@@ -10,3 +10,4 @@
 - Build the backend with mvn clean package, then run the jar from backend/target.
 - The API listens on http://localhost:8080/api by default.
 - The frontend dev server runs on http://localhost:5173 after npm run dev.
+- Copy frontend/.env.example to frontend/.env before running the frontend.
