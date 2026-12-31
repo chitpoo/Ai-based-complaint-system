@@ -11,3 +11,4 @@
 - The API listens on http://localhost:8080/api by default.
 - The frontend dev server runs on http://localhost:5173 after npm run dev.
 - Copy frontend/.env.example to frontend/.env before running the frontend.
+- VITE_API_URL is the only frontend setting and points the app at the backend.
