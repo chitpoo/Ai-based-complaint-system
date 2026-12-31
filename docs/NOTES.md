@@ -13,3 +13,4 @@
 - Copy frontend/.env.example to frontend/.env before running the frontend.
 - VITE_API_URL is the only frontend setting and points the app at the backend.
 - backend/.env.example lists every backend environment variable.
+- Local backend secrets go in application-local.properties, which is gitignored.
