@@ -1,4 +1,3 @@
-JWT_SECRET must be at least 32 characters or the backend will not start.
 JWT_EXPIRATION_MS defaults to 86400000, a 24-hour token lifetime.
 ADMIN_EMAIL and ADMIN_PASSWORD create the first admin account on first start.
 ML_URL tells the backend where the ML service lives; it defaults to http://localhost:8000.

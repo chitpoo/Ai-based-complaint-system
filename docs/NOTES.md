@@ -14,3 +14,4 @@
 - VITE_API_URL is the only frontend setting and points the app at the backend.
 - backend/.env.example lists every backend environment variable.
 - Local backend secrets go in application-local.properties, which is gitignored.
+- JWT_SECRET must be at least 32 characters or the backend will not start.
