@@ -1,4 +1,3 @@
-ADMIN_EMAIL and ADMIN_PASSWORD create the first admin account on first start.
 ML_URL tells the backend where the ML service lives; it defaults to http://localhost:8000.
 ML_MIN_CONFIDENCE (default 0.25) sends low-confidence grievances to manual triage.
 ESCALATION_INTERVAL_MS sets how often the escalation job runs; the default is 15 minutes.
